@@ -1,2 +1,122 @@
 # WeldingService
-Web application for managing metalworking services, customer orders and production scheduling. Built with C#, ASP.NET Core, Entity Framework Core and PostgreSQL
+
+Веб-приложение для представления услуг по изготовлению металлоконструкций, учёта заказчиков и заказов, а также планирования выполнения работ.
+
+Проект разрабатывается в рамках учебных лабораторных работ по дисциплине «Командное проектирование и разработка» и служит основой для дальнейшей разработки ВКР.
+
+## Технологии
+
+- **C# / .NET 9** — язык и платформа разработки.
+- **ASP.NET Core** — серверная платформа веб-приложения.
+- **Entity Framework Core 9** — ORM для работы с реляционной базой данных.
+- **Npgsql** — провайдер EF Core для PostgreSQL.
+- **PostgreSQL** — система управления базами данных.
+- **xUnit** — тестирование репозиториев и операций с данными.
+
+## Структура проекта
+
+```text
+WeldingService/
+├── app/
+│   ├── data/                 # Контекст EF Core и Unit of Work
+│   ├── models/               # Сущности предметной области
+│   └── repositories/         # Репозитории и интерфейсы доступа к данным
+├── Migrations/               # Миграции Entity Framework Core
+├── Properties/
+├── Program.cs                # Конфигурация и запуск приложения
+├── appsettings.json          # Общие настройки (без локальных паролей)
+└── WeldingService.csproj
+
+WeldingService.Tests/         # Интеграционные тесты xUnit
+```
+
+## Модель предметной области
+
+В текущей модели используются пять сущностей:
+
+- **Customer** — заказчик. Содержит имя и контактные данные. Для заказчика должен быть указан хотя бы один способ связи: телефон, электронная почта или профиль VK.
+- **Order** — заказ на изготовление металлоконструкции. Хранит описание, адрес, согласованную стоимость, даты планирования и текущий статус.
+- **Category** — категория работ в портфолио.
+- **PortfolioWork** — пример выполненной работы, относящийся к одной категории.
+- **WorkPhoto** — фотография работы из портфолио с путём к файлу и порядком отображения.
+
+Связи, ограничения и ER-диаграмма описаны в [документе модели данных](docs/data-model.md).
+
+## Реализованные механизмы
+
+- Модели сущностей и связи между ними средствами Entity Framework Core.
+- `AppDbContext` для доступа к таблицам и настройки ограничений целостности.
+- Репозитории `CustomerRepository`, `OrderRepository` и `PortfolioLookup`.
+- Интерфейсы репозиториев для отделения контракта от реализации.
+- `IUnitOfWork`, роль которого в текущей реализации выполняет `AppDbContext`.
+- Миграции EF Core для создания и обновления структуры PostgreSQL.
+- Интеграционный тест CRUD-сценария репозиториев с использованием xUnit и отдельной тестовой базы данных.
+
+## Требования
+
+- .NET SDK 9.0.
+- PostgreSQL.
+- Доступ к NuGet для восстановления пакетов.
+
+## Настройка подключения к PostgreSQL
+
+Не сохраняйте реальные пароли и локальные строки подключения в Git. Для локального запуска можно задать переменную окружения `ConnectionStrings__Welding`.
+
+Пример для PowerShell (подставьте собственные параметры подключения):
+
+```powershell
+$env:ConnectionStrings__Welding = "Host=localhost;Port=5432;Database=welding_lab;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+```
+
+Создайте базу данных заранее в PostgreSQL, например `welding_lab`.
+
+## Сборка и запуск
+
+Из каталога репозитория выполните:
+
+```powershell
+dotnet restore .\WeldingService\WeldingService.csproj
+dotnet build .\WeldingService\WeldingService.csproj
+dotnet run --project .\WeldingService\WeldingService.csproj
+```
+
+После запуска корневой маршрут приложения отвечает текстом `WeldingService`. На этапе лабораторной №4 это проверяет запуск веб-приложения и регистрацию контекста и репозиториев; полноценные HTTP-контроллеры и API относятся к следующему этапу разработки.
+
+## Миграции базы данных
+
+Выполняйте команды из каталога репозитория. Если локальный инструмент `dotnet-ef` ещё не установлен, установите версию, совместимую с EF Core 9:
+
+```powershell
+dotnet tool install --global dotnet-ef --version 9.0.23
+```
+
+Применить существующие миграции:
+
+```powershell
+dotnet ef database update --project .\WeldingService\WeldingService.csproj
+```
+
+Создать новую миграцию после изменения моделей:
+
+```powershell
+dotnet ef migrations add MigrationName --project .\WeldingService\WeldingService.csproj
+```
+
+Не создавайте новую миграцию только ради повторного применения уже существующей.
+
+## Запуск интеграционного теста
+
+Тесты используют отдельную базу данных `welding_service_test`, чтобы не изменять рабочую базу приложения. Сначала создайте эту базу в PostgreSQL, затем задайте строку подключения в текущем окне PowerShell:
+
+```powershell
+$env:WELDING_TEST_CONNECTION = "Host=localhost;Port=5432;Database=welding_service_test;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+dotnet test .\WeldingService.Tests\WeldingService.Tests.csproj
+```
+
+Тест применяет миграции к тестовой базе, выполняет проверку создания заказчика и заказа, чтения, изменения и удаления заказа. Изменения выполняются в транзакции и откатываются в конце теста.
+
+## Git
+
+Работа ведётся в отдельных ветках. Реализация лабораторной №4 была выполнена в ветке `feature/orm` и объединена с `main` через Pull Request.
+
+Для следующих этапов рекомендуется создавать отдельные ветки от актуальной `main`, например `feature/api`.
