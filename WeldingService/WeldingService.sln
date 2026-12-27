@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.38010.16 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeldingService", "WeldingService.csproj", "{FF6CC0D0-74EB-40DF-80A6-56FD099202C4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeldingService.Tests", "..\WeldingService.Tests\WeldingService.Tests.csproj", "{314192FE-9534-4E7F-9B0D-D2944062296A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{FF6CC0D0-74EB-40DF-80A6-56FD099202C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FF6CC0D0-74EB-40DF-80A6-56FD099202C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FF6CC0D0-74EB-40DF-80A6-56FD099202C4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{314192FE-9534-4E7F-9B0D-D2944062296A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{314192FE-9534-4E7F-9B0D-D2944062296A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{314192FE-9534-4E7F-9B0D-D2944062296A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{314192FE-9534-4E7F-9B0D-D2944062296A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
